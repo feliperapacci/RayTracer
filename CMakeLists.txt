@@ -7,4 +7,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_executable(RayTracer 
-    main.cpp)
+    src/main.cpp)
+
+target_include_directories(RayTracer PRIVATE include)
