@@ -1,24 +1,49 @@
 #include <vec3.h>
 #include <color.h>
+#include <ray.h>
 
 #include <iostream>
 
-constexpr int SCR_HEIGHT = 256;
-constexpr int SCR_WIDTH = 256;
+// Screen
+constexpr float aspect_ratio = 16.0f / 9.0f;
+constexpr int SCR_WIDTH = 854;
+constexpr int SCR_HEIGHT = (int)(SCR_WIDTH / aspect_ratio);
 
+// Camera
+constexpr float FOCAL_LENGTH = 1.0f;
+constexpr float VIEWPORT_HEIGHT = 2.0f;
+constexpr float VIEWPORT_WIDTH = VIEWPORT_HEIGHT * (float)(SCR_WIDTH)/SCR_HEIGHT;
+constexpr auto CAM_CENTER = vec3(0.0f, 0.0f, 0.0f);
+
+// Vectors across viewport edges and their normals
+constexpr auto VIEWPORT_X = vec3(VIEWPORT_WIDTH, 0.0f, 0.0f);
+constexpr auto VIEWPORT_Y = vec3(0.0f, -VIEWPORT_HEIGHT, 0.0f);
+const auto DELTA_X = normalize(VIEWPORT_X);
+const auto DELTA_Y = normalize(VIEWPORT_Y);
+
+// Upper Left Pixel
+// ----------------
+// Get VP_UPPER_LEFT by starting in camera origin, moving towards viewport, then towards upper left corner 
+const vec3 VP_UPPER_LEFT = CAM_CENTER - vec3(FOCAL_LENGTH) - VIEWPORT_X/2.0f - VIEWPORT_Y/2.0f;
+// Then, get the first pixel by shifting right and down by half a pixel
+const vec3 PIXEL00 = VP_UPPER_LEFT + 0.5f * (DELTA_X + DELTA_Y);
+
+vec3 rayTrace(const Ray& r) {
+    float a = 0.5f * (r.direction().y + 1.0f);
+    return (1.0f-a)*vec3(1.0f, 1.0f, 1.0f) + a*vec3(0.5f, 0.7f, 1.0f);
+}
 int main() {
-    std::cout << "P3\n" << SCR_HEIGHT << ' ' << SCR_WIDTH << "\n255\n";
+    std::cout << "P3\n" << SCR_WIDTH << ' ' << SCR_HEIGHT << "\n255\n";
 
     for (int y = 0; y < SCR_HEIGHT; y++) {
         std::cerr << "\rScanline remaining: " << (SCR_HEIGHT - y) << " (" << (int) (y/(float)SCR_HEIGHT * 100) << "%)\n";
         for (int x = 0; x < SCR_WIDTH; x++) {
-            auto r = double(x) / (SCR_WIDTH - 1);
-            auto g = double(y) / (SCR_HEIGHT- 1);
-            auto b = 1.0 - r - g;
-            b = (b > 0.0 ? b : 0.0);
+            vec3 this_pixel = PIXEL00 + x*DELTA_X + y*DELTA_Y;
+            vec3 ray_dir = normalize(this_pixel- CAM_CENTER);   // * Optimization potential: SIMD square roots *
+            Ray r(CAM_CENTER, ray_dir);
 
-            vec3 pixel = vec3(r, g, b);
-            write_color(std::cout, pixel);
+            vec3 pixel_color = rayTrace(r);
+            write_color(std::cout, pixel_color);
         }
     }
 }
