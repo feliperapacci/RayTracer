@@ -11,6 +11,6 @@ struct HitRecord {
 class rObject {
 public:
     virtual ~rObject() = default;
-    virtual bool testHit(const Ray& r, HitRecord &rec) const = 0;
+    virtual bool testHit(const Ray& r, const Interval& inter, HitRecord &rec) const = 0;
 };
 

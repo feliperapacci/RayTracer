@@ -8,7 +8,7 @@ public:
     Sphere(const vec3& center, float radius) : center_(center), radius_(std::fmax(0, radius)) {}
     ~Sphere() = default;
 
-    bool testHit(const Ray& r, HitRecord& rec) const override {
+    bool testHit(const Ray& r, const Interval& inter, HitRecord& rec) const override {
         auto oc = center_ - r.origin();
         float a = dot(r.direction(), r.direction());
         float b = -2.0f * dot(r.direction(), oc);
@@ -20,9 +20,10 @@ public:
         // Get valid root (if exists)
         float sqrtd = sqrtf(discriminant);
         float t = 0.5f * (-b - sqrtd) / a;
-        if (t < 0.0f) {
+        if (!inter.surrounds(t)) {
             t = 0.5f * (-b + sqrtd) / a;
-            if (t < 0.0f) return false;
+            if (!inter.surrounds(t)) 
+                return false;
         }
         
         // Modify HitRecord and return

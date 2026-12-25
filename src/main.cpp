@@ -1,3 +1,4 @@
+#include "interval.h"
 #include <rayTracer.h>
 
 #include <rObject.h>
@@ -30,7 +31,7 @@ const vec3 PIXEL00 = VP_UPPER_LEFT + 0.5f * (DELTA_X + DELTA_Y);
 
 vec3 rayTrace(const Ray& ray, rObjectList &objects) {
     HitRecord record{};
-    if (objects.testHits(ray, record)) {
+    if (objects.testHits(ray, Interval(1e-4, INF), record)) {
         return 0.5 * (record.normal + vec3(1,1,1));
         // return dot(record.normal, -ray.direction()) * vec3(0.8f, 0.2f, 0.1f); 
     }

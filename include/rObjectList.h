@@ -1,5 +1,6 @@
 #pragma once
 
+#include "interval.h"
 #include <rObject.h>
 
 #include <rayTracer.h>
@@ -13,13 +14,13 @@ public:
 
     void add(std::shared_ptr<rObject> obj) { objects_.push_back(obj); }
 
-    bool testHits(const Ray& ray, HitRecord& record) {
+    bool testHits(const Ray& ray, const Interval& inter, HitRecord& record) {
         HitRecord tempRec {};
-        float closest_hit = std::numeric_limits<float>::max();
+        float closest_hit = inter.max();
         bool hit_anything = false;
 
         for (const auto& obj : objects_) {
-            if (obj->testHit(ray, tempRec) && tempRec.t < closest_hit) {
+            if (obj->testHit(ray, Interval(inter.min(), closest_hit), tempRec)) {
                 closest_hit = tempRec.t;
                 record = tempRec;
                 hit_anything = true; 

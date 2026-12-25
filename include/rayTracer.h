@@ -10,6 +10,7 @@
 #include <vec3.h>
 #include <color.h>
 #include <ray.h>
+#include <interval.h>
 
 // Mathematical constants
 const float PI = 3.14159265;
