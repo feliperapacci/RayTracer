@@ -1,10 +1,7 @@
 #pragma once
 
-#include "interval.h"
 #include <rObject.h>
-
 #include <rayTracer.h>
-#include <vector>
 
 class rObjectList {
 public:

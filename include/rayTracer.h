@@ -2,11 +2,14 @@
 
 // STL Headers
 #include <cmath>
+#include <cstdlib>
 #include <iostream>
 #include <limits>
 #include <memory>
+#include <random>
 
 // My Headers
+#include <random>
 #include <vec3.h>
 #include <color.h>
 #include <ray.h>
@@ -18,5 +21,17 @@ const float PI = 3.14159265;
 // Utility
 inline float deg_to_rad(float deg) {
     return deg * PI/ 180.0f;
+}
+
+// Returns a random float between 0 and 1
+inline float random_float() {
+    static std::uniform_real_distribution<float> distribution(0.0, 1.0);
+    static std::mt19937 generator;
+    return distribution(generator);
+}
+
+// Returns a random float between min and max
+inline float random_float(float min, float max) {
+    return min + (max - min) * random_float();
 }
 

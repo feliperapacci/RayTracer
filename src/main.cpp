@@ -1,5 +1,5 @@
-#include "camera.h"
-#include "interval.h"
+#include <camera.h>
+#include <interval.h>
 #include <rayTracer.h>
 
 #include <rObject.h>
@@ -18,6 +18,8 @@ int main() {
     Camera cam{};
     cam.setAspectRatio(16.0f / 9.0f);
     cam.setWidth(400);
+    cam.setSampleRate(100);
+
     cam.render(objects);
 }
 

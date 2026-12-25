@@ -9,6 +9,7 @@ public:
 
     void setAspectRatio(float ratio) { aspect_ratio_ = ratio; }
     void setWidth(int width) { scr_width_ = width; }
+    void setSampleRate(int samples) { samples_per_pixel_ = samples; }
 
     void render(const  rObjectList& objects) {
         initialize();
@@ -17,31 +18,37 @@ public:
         for (int y = 0; y < scr_height_; y++) {
             std::cerr << "\r\033[2KScanline remaining: " << (scr_height_- y) << " (" << (int) (y/(float)scr_height_* 100) << "%)";
             for (int x = 0; x < scr_width_; x++) {
-                vec3 this_pixel = pixel00_+ x*pixel_dx_+ y*pixel_dy_;
-                vec3 ray_dir = normalize(this_pixel - center_);   // * Optimization potential: SIMD square roots *
-                Ray r(center_, ray_dir);
+                auto pixel_color = vec3(0.0f);
+                for (int i = 0; i < samples_per_pixel_; i++) {
+                    auto rayDir = get_ray(x, y);
+                    pixel_color += (rayTrace(rayDir, objects));
+                }
+                pixel_color *= sample_factor_;
 
-                vec3 pixel_color = rayTrace(r, objects);
                 write_color(std::cout, pixel_color);
-
             }
         }
         std::cerr << "\r\033[2KRender Complete.\n";
     }
 
 private:
+    // Mutable
     float aspect_ratio_ = 1.0f;
     int scr_width_ = 100;
+    int samples_per_pixel_ = 8;
+
     int scr_height_;
     vec3 center_;
     vec3 pixel00_;   // Upper left pixel
     vec3 pixel_dx_;  // Offset to pixel to the right
     vec3 pixel_dy_;  // Offset to pixel below
+    float sample_factor_;   // How much one sample contributes to the pixel
 
     void initialize() {
         scr_height_ = (int)(scr_width_ / aspect_ratio_);
         scr_height_ = (scr_height_ < 1) ? 1 : scr_height_;
         center_ = vec3(0.0f, 0.0f, 0.0f);
+        sample_factor_ = 1.0f / samples_per_pixel_;
 
         // Viewport calculations
         float focal_length = 1.0f;
@@ -68,6 +75,12 @@ private:
 
         float a = 0.5f * (ray.direction().y + 1.0f);
         return (1.0f-a)*vec3(1.0f, 1.0f, 1.0f) + a*vec3(0.5f, 0.7f, 1.0f);
+    }
+
+    Ray get_ray(int x, int y) const {
+        auto offset = vec3(random_float(-0.5f, 0.5f), random_float(-0.5f, 0.5f), 0.0f);
+        auto pixel_sample = pixel00_ + (x + offset.x)*pixel_dx_ + (y + offset.y)*pixel_dy_;
+        return Ray(center_, normalize(pixel_sample - center_));
     }
 
 };
