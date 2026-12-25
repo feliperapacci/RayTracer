@@ -1,0 +1,73 @@
+#pragma once
+
+#include <rayTracer.h>
+#include <rObjectList.h>
+
+class Camera {
+public:
+    Camera() = default;
+
+    void setAspectRatio(float ratio) { aspect_ratio_ = ratio; }
+    void setWidth(int width) { scr_width_ = width; }
+
+    void render(const  rObjectList& objects) {
+        initialize();
+
+        std::cout << "P3\n" << scr_width_ << ' ' << scr_height_ << "\n255\n";
+        for (int y = 0; y < scr_height_; y++) {
+            std::cerr << "\r\033[2KScanline remaining: " << (scr_height_- y) << " (" << (int) (y/(float)scr_height_* 100) << "%)";
+            for (int x = 0; x < scr_width_; x++) {
+                vec3 this_pixel = pixel00_+ x*pixel_dx_+ y*pixel_dy_;
+                vec3 ray_dir = normalize(this_pixel - center_);   // * Optimization potential: SIMD square roots *
+                Ray r(center_, ray_dir);
+
+                vec3 pixel_color = rayTrace(r, objects);
+                write_color(std::cout, pixel_color);
+
+            }
+        }
+        std::cerr << "\r\033[2KRender Complete.\n";
+    }
+
+private:
+    float aspect_ratio_ = 1.0f;
+    int scr_width_ = 100;
+    int scr_height_;
+    vec3 center_;
+    vec3 pixel00_;   // Upper left pixel
+    vec3 pixel_dx_;  // Offset to pixel to the right
+    vec3 pixel_dy_;  // Offset to pixel below
+
+    void initialize() {
+        scr_height_ = (int)(scr_width_ / aspect_ratio_);
+        scr_height_ = (scr_height_ < 1) ? 1 : scr_height_;
+        center_ = vec3(0.0f, 0.0f, 0.0f);
+
+        // Viewport calculations
+        float focal_length = 1.0f;
+        float vp_height = 2.0f;
+        float vp_width = vp_height * (float(scr_width_)/scr_height_);
+        auto vp_x = vec3(vp_width, 0.0f, 0.0f);
+        auto vp_y = vec3(0.0f, -vp_height, 0.0f);
+
+        // Get pixel deltas
+        pixel_dx_ = vp_x / (float)scr_width_;
+        pixel_dy_ = vp_y / (float)scr_height_;
+
+        // Get upper left pixel
+        auto vp_upper_left = center_ - vec3(0.0f, 0.0f, focal_length) - vp_x / 2.0f - vp_y / 2.0f;
+        pixel00_ = vp_upper_left + 0.5f * (pixel_dx_ + pixel_dy_);
+    }
+
+    vec3 rayTrace(const Ray& ray, const rObjectList& objects) const {
+        HitRecord record{};
+        if (objects.testHits(ray, Interval(1e-4, INF), record)) {
+            return 0.5 * (record.normal + vec3(1,1,1));
+            //return dot(record.normal, -ray.direction()) * vec3(0.8f, 0.2f, 0.1f)scr_width_scr_height_scr_heightscr_heightscr_height_;
+        }
+
+        float a = 0.5f * (ray.direction().y + 1.0f);
+        return (1.0f-a)*vec3(1.0f, 1.0f, 1.0f) + a*vec3(0.5f, 0.7f, 1.0f);
+    }
+
+};

@@ -14,7 +14,7 @@ public:
 
     void add(std::shared_ptr<rObject> obj) { objects_.push_back(obj); }
 
-    bool testHits(const Ray& ray, const Interval& inter, HitRecord& record) {
+    bool testHits(const Ray& ray, const Interval& inter, HitRecord& record) const {
         HitRecord tempRec {};
         float closest_hit = inter.max();
         bool hit_anything = false;
