@@ -1,8 +1,6 @@
 #pragma once
 
-#include <vec3.h>
-
-#include <iostream>
+#include <rayTracer.h>
 
 
 void write_color(std::ostream& out, const vec3& pixel_color) {

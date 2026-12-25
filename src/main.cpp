@@ -1,9 +1,8 @@
-#include <vec3.h>
-#include <color.h>
-#include <ray.h>
-#include <sphere.h>
+#include <rayTracer.h>
 
-#include <iostream>
+#include <rObject.h>
+#include <rObjectList.h>
+#include <sphere.h>
 
 // Screen
 constexpr float aspect_ratio = 16.0f / 9.0f;
@@ -29,18 +28,22 @@ const vec3 VP_UPPER_LEFT = CAM_CENTER - vec3(0.0f, 0.0f, FOCAL_LENGTH) - VIEWPOR
 // Then, get the first pixel by shifting right and down by half a pixel
 const vec3 PIXEL00 = VP_UPPER_LEFT + 0.5f * (DELTA_X + DELTA_Y);
 
-vec3 rayTrace(const Ray& r) {
-    auto bola = Sphere(vec3(0.0f, 0.0f, -1.0f), 0.5f);
-    auto t = bola.testHit(r);
-    if (t != -1.0f)
-        return vec3(1.0f, 0.0f, 0.0f);
-
-    float a = 0.5f * (r.direction().y + 1.0f);
+vec3 rayTrace(const Ray& ray, rObjectList &objects) {
+    HitRecord record{};
+    if (objects.testHits(ray, record)) {
+        return 0.5 * (record.normal + vec3(1,1,1));
+        // return dot(record.normal, -ray.direction()) * vec3(0.8f, 0.2f, 0.1f); 
+    }
+     
+    float a = 0.5f * (ray.direction().y + 1.0f);
     return (1.0f-a)*vec3(1.0f, 1.0f, 1.0f) + a*vec3(0.5f, 0.7f, 1.0f);
 }
+
 int main() {
     // Objects
-    
+    rObjectList objects;
+    objects.add(std::make_shared<Sphere>(vec3(0.0f, 0.0f, -1.0f), 0.5f));
+    objects.add(std::make_shared<Sphere>(vec3(0.0f, -100.5f, -1.0f), 100.0f));
 
     // Render
     std::cout << "P3\n" << SCR_WIDTH << ' ' << SCR_HEIGHT << "\n255\n";
@@ -52,7 +55,7 @@ int main() {
             vec3 ray_dir = normalize(this_pixel- CAM_CENTER);   // * Optimization potential: SIMD square roots *
             Ray r(CAM_CENTER, ray_dir);
 
-            vec3 pixel_color = rayTrace(r);
+            vec3 pixel_color = rayTrace(r, objects);
             write_color(std::cout, pixel_color);
         }
     }

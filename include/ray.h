@@ -1,6 +1,6 @@
 #pragma once
 
-#include <vec3.h>
+#include <rayTracer.h>
 
 class Ray {
 public:

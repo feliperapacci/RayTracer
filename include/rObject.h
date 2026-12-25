@@ -1,10 +1,16 @@
 #pragma once
 
-#include <vec3.h>
-#include <ray.h>
+#include <rayTracer.h>
+
+struct HitRecord {
+    vec3 point;
+    vec3 normal;
+    float t;
+};
 
 class rObject {
 public:
     virtual ~rObject() = default;
-    virtual float testHit(const Ray& r) const = 0;
+    virtual bool testHit(const Ray& r, HitRecord &rec) const = 0;
 };
+
