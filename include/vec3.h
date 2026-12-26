@@ -22,6 +22,9 @@ public:
     constexpr vec3 operator-(const vec3& v) const {
         return vec3(x-v.x, y-v.y, z-v.z);
     }
+    constexpr vec3 operator*(const vec3& v) const {
+        return vec3(x*v.x, y*v.y, z*v.z);
+    }
 
     // Arithmetic operations that mutate members
     constexpr vec3& operator+=(const vec3& v) { 
@@ -52,7 +55,11 @@ public:
     static vec3 random(float min, float max) {
         return vec3(random_float(min, max), random_float(min, max), random_float(min, max));
     }
-
+    
+    bool near_zero() const {
+        float e = 1e-6f;    // Epsilon
+        return (std::fabsf(x) < e && std::fabs(y) < e && std::fabs(z) < e);
+    }
 };
 
 // Vector Utility
@@ -98,4 +105,8 @@ inline vec3 random_on_hemisphere(const vec3& normal) {
         return unit_vec;
     else
         return -unit_vec;
+}
+
+inline vec3 reflect(const vec3& v, const vec3& n) {
+    return v - 2.0f * dot(v, n)*n;
 }

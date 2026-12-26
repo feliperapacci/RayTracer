@@ -2,6 +2,7 @@
 
 #include <rayTracer.h>
 #include <rObjectList.h>
+#include <material.h>
 
 class Camera {
 public:
@@ -21,8 +22,8 @@ public:
             for (int x = 0; x < scr_width_; x++) {
                 auto pixel_color = vec3(0.0f);
                 for (int i = 0; i < samples_per_pixel_; i++) {
-                    auto rayDir = get_ray(x, y);
-                    pixel_color += (rayTrace(rayDir, objects, max_depth_));
+                    auto ray = get_ray(x, y);
+                    pixel_color += (rayTrace(ray, objects, max_depth_));
                 }
                 pixel_color *= sample_factor_;
 
@@ -73,11 +74,15 @@ private:
         if (depth <= 0) return vec3(0.0f);
 
         HitRecord record{};
+
+        // Hits Something
         if (objects.testHits(ray, Interval(1e-4, INF), record)) {
-            // Reflection
-            vec3 reflectDir = record.normal + random_unit_vector(); 
-            Ray reflectRay = Ray(record.point, reflectDir);
-            return 0.7 * rayTrace(reflectRay, objects, depth - 1);
+            // Scattering (Reflection)
+            Ray scattered;
+            vec3 attenuation;
+            if (record.material->scatter(ray, record, attenuation, scattered))
+                return attenuation * rayTrace(scattered, objects, depth - 1);
+            return vec3(0.0f);
         }
 
         // Hits nothing
@@ -88,7 +93,7 @@ private:
     Ray get_ray(int x, int y) const {
         auto offset = vec3(random_float(-0.5f, 0.5f), random_float(-0.5f, 0.5f), 0.0f);
         auto pixel_sample = pixel00_ + (x + offset.x)*pixel_dx_ + (y + offset.y)*pixel_dy_;
-        return Ray(center_, normalize(pixel_sample - center_));
+        return Ray(center_, pixel_sample - center_);
     }
 
 };

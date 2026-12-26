@@ -5,7 +5,8 @@
 
 class Sphere : public rObject {
 public:
-    Sphere(const vec3& center, float radius) : center_(center), radius_(std::fmax(0, radius)) {}
+    Sphere(const vec3& center, float radius, std::shared_ptr<Material> material) 
+        : center_(center), radius_(std::fmax(0, radius)), material_(material) {}
     ~Sphere() = default;
 
     bool testHit(const Ray& r, const Interval& inter, HitRecord& rec) const override {
@@ -30,6 +31,7 @@ public:
         rec.t = t;
         rec.point = r.at(t);
         rec.normal = (rec.point - center_) / radius_;
+        rec.material = material_;
         return true;
     }
 
@@ -39,4 +41,5 @@ public:
 private:
     vec3 center_;
     float radius_;
+    std::shared_ptr<Material> material_;
 };

@@ -2,9 +2,12 @@
 
 #include <rayTracer.h>
 
+class Material;
+
 struct HitRecord {
     vec3 point;
     vec3 normal;
+    std::shared_ptr<Material> material;
     float t;
 };
 
