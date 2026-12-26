@@ -110,3 +110,10 @@ inline vec3 random_on_hemisphere(const vec3& normal) {
 inline vec3 reflect(const vec3& v, const vec3& n) {
     return v - 2.0f * dot(v, n)*n;
 }
+
+inline vec3 refract(const vec3& uv, const vec3& n, float eta_over_eta_prime) {
+    float cos_theta = std::fminf(dot(-uv, n), 1.0f);
+    vec3 out_perp = eta_over_eta_prime * (uv + cos_theta * n);
+    vec3 out_para = -sqrtf(1.0f - dot(out_perp, out_perp)) * n;
+    return out_perp + out_para;
+}

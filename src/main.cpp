@@ -13,8 +13,8 @@ int main() {
     // Materials
     auto mat_ground = std::make_shared<Lambertian>(vec3(0.8f, 0.8f, 0.0f));
     auto mat_center = std::make_shared<Lambertian>(vec3(0.1f, 0.2f, 0.5f));
-    auto mat_left   = std::make_shared<Metal>(vec3(0.8f));
-    auto mat_right  = std::make_shared<Metal>(vec3(0.8f, 0.6f, 0.2f));
+    auto mat_left   = std::make_shared<Dielectric>(1.50f);
+    auto mat_right  = std::make_shared<Metal>(vec3(0.8f, 0.6f, 0.2f), 1.0f);
 
     // Objects
     rObjectList objects;

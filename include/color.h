@@ -8,7 +8,6 @@ inline float linear_to_gamma(float linear) {
     if (linear > 0) {
         return std::sqrtf(linear);
     }
-    std::cerr << linear << std::endl;
     return 0.0f;
 }
 inline void write_color(std::ostream& out, const vec3& pixel_color) {
