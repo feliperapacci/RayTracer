@@ -10,6 +10,7 @@ public:
     void setAspectRatio(float ratio) { aspect_ratio_ = ratio; }
     void setWidth(int width) { scr_width_ = width; }
     void setSampleRate(int samples) { samples_per_pixel_ = samples; }
+    void setDepth(int depth) { max_depth_ = depth; }
 
     void render(const  rObjectList& objects) {
         initialize();
@@ -21,7 +22,7 @@ public:
                 auto pixel_color = vec3(0.0f);
                 for (int i = 0; i < samples_per_pixel_; i++) {
                     auto rayDir = get_ray(x, y);
-                    pixel_color += (rayTrace(rayDir, objects));
+                    pixel_color += (rayTrace(rayDir, objects, max_depth_));
                 }
                 pixel_color *= sample_factor_;
 
@@ -36,7 +37,9 @@ private:
     float aspect_ratio_ = 1.0f;
     int scr_width_ = 100;
     int samples_per_pixel_ = 8;
+    int max_depth_ = 10;
 
+    // Immutable / Dependent on mutable
     int scr_height_;
     vec3 center_;
     vec3 pixel00_;   // Upper left pixel
@@ -66,13 +69,18 @@ private:
         pixel00_ = vp_upper_left + 0.5f * (pixel_dx_ + pixel_dy_);
     }
 
-    vec3 rayTrace(const Ray& ray, const rObjectList& objects) const {
+    vec3 rayTrace(const Ray& ray, const rObjectList& objects, int depth) const {
+        if (depth <= 0) return vec3(0.0f);
+
         HitRecord record{};
         if (objects.testHits(ray, Interval(1e-4, INF), record)) {
-            return 0.5 * (record.normal + vec3(1,1,1));
-            //return dot(record.normal, -ray.direction()) * vec3(0.8f, 0.2f, 0.1f)scr_width_scr_height_scr_heightscr_heightscr_height_;
+            // Reflection
+            vec3 reflectDir = record.normal + random_unit_vector(); 
+            Ray reflectRay = Ray(record.point, reflectDir);
+            return 0.7 * rayTrace(reflectRay, objects, depth - 1);
         }
 
+        // Hits nothing
         float a = 0.5f * (ray.direction().y + 1.0f);
         return (1.0f-a)*vec3(1.0f, 1.0f, 1.0f) + a*vec3(0.5f, 0.7f, 1.0f);
     }

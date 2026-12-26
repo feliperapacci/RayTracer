@@ -42,7 +42,15 @@ public:
 
     // Other 3D vector operations
     float length() const {
-        return std::sqrt(x*x + y*y + z*z);
+        return std::sqrtf(x*x + y*y + z*z);
+    }
+
+    static vec3 random() {
+        return vec3(random_float(), random_float(), random_float());
+    }
+
+    static vec3 random(float min, float max) {
+        return vec3(random_float(min, max), random_float(min, max), random_float(min, max));
     }
 
 };
@@ -69,8 +77,25 @@ constexpr inline vec3 cross(const vec3& u, const vec3 &v){
     float k = u.x*v.y - u.y*v.x;
     return vec3(i, j, k);
 }
+
 inline vec3 normalize(const vec3& v){
     return v / v.length();
 }
 
+inline vec3 random_unit_vector() {
+    // This algorithm ensures that this function yields randomly distributed results
+    while (true) {
+        auto randvec = vec3::random(-1, 1);
+        auto lensq = dot(randvec, randvec);
+        if (1e-23 < lensq && lensq <= 1)
+            return randvec /std::sqrtf(lensq);
+    }
+}
 
+inline vec3 random_on_hemisphere(const vec3& normal) {
+    vec3 unit_vec = random_unit_vector();
+    if (dot(unit_vec, normal) > 0.0f)
+        return unit_vec;
+    else
+        return -unit_vec;
+}

@@ -8,13 +8,6 @@
 #include <memory>
 #include <random>
 
-// My Headers
-#include <random>
-#include <vec3.h>
-#include <color.h>
-#include <ray.h>
-#include <interval.h>
-
 // Mathematical constants
 const float PI = 3.14159265;
 
@@ -35,3 +28,8 @@ inline float random_float(float min, float max) {
     return min + (max - min) * random_float();
 }
 
+// My Headers
+#include <vec3.h>
+#include <color.h>
+#include <ray.h>
+#include <interval.h>
