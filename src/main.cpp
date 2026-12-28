@@ -10,27 +10,37 @@
 
 
 int main() {
+    float R = std::cos(PI / 4);
     // Materials
-    auto mat_ground = std::make_shared<Lambertian>(vec3(0.8f, 0.8f, 0.0f));
-    auto mat_center = std::make_shared<Lambertian>(vec3(0.1f, 0.2f, 0.5f));
-    auto mat_left   = std::make_shared<Dielectric>(1.50f);
-    auto mat_right  = std::make_shared<Metal>(vec3(0.8f, 0.6f, 0.2f), 1.0f);
+    auto material_ground = std::make_shared<Lambertian>(vec3(0.8, 0.8, 0.0));
+    auto material_center = std::make_shared<Lambertian>(vec3(0.1, 0.2, 0.5));
+    auto material_left   = std::make_shared<Dielectric>(1.50);
+    auto material_bubble = std::make_shared<Dielectric>(1.00 / 1.50);
+    auto material_right  = std::make_shared<Metal>(vec3(0.8, 0.6, 0.2), 1.0);
 
     // Objects
     rObjectList objects;
-    objects.add(std::make_shared<Sphere>(vec3(0.0f, -100.5f, -1.0f), 100.0f, mat_ground));
-    objects.add(std::make_shared<Sphere>(vec3(0.0f, 0.0f, -1.2f), 0.5f, mat_center));
-    objects.add(std::make_shared<Sphere>(vec3(-1.0f, 0.0f, -1.0f), 0.5f, mat_left));
-    objects.add(std::make_shared<Sphere>(vec3(1.0f, 0.0f, -1.0f), 0.5f, mat_right));
-
+    objects.add(std::make_shared<Sphere>(vec3( 0.0, -100.5, -1.0), 100.0, material_ground));
+    objects.add(std::make_shared<Sphere>(vec3( 0.0,    0.0, -1.2),   0.5, material_center));
+    objects.add(std::make_shared<Sphere>(vec3(-1.0,    0.0, -1.0),   0.5, material_left));
+    objects.add(std::make_shared<Sphere>(vec3(-1.0,    0.0, -1.0),   0.4, material_bubble));
+    objects.add(std::make_shared<Sphere>(vec3( 1.0,    0.0, -1.0),   0.5, material_right));
 
 
     // Render
     Camera cam{};
     cam.setAspectRatio(16.0f / 9.0f);
-    cam.setWidth(500);
+    cam.setWidth(600);
     cam.setSampleRate(8);
-    cam.setDepth(8);
+    cam.setDepth(10);
+
+    cam.setFov(20.0f);
+    cam.setEye(vec3(-2, 2, 1));
+    cam.setTarget(vec3(0, 0, -1));
+    cam.setUp(vec3(0, 1, 0));
+
+    cam.setDefocusAngle(10.0f);
+    cam.setFocusDist(3.4);
 
     auto start = std::chrono::steady_clock::now();
     cam.render(objects);

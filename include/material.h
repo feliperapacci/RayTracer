@@ -56,14 +56,32 @@ public:
             normal = -record.normal;
             ri = refraction_index_;
         }
-        
-        vec3 dir = normalize(ray_in.direction());
-        vec3 refracted = refract(dir, normal, ri);
+        vec3 inDir = normalize(ray_in.direction());
 
-        ray_out = Ray(record.point, refracted);
+        float cos_theta = std::fminf(dot(-inDir, normal), 1.0f);
+        float sin_theta = std::sqrtf(1 - cos_theta * cos_theta);
+
+        bool cannotRefract = ri * sin_theta > 1.0f;
+        vec3 outDir;
+        if (cannotRefract || reflectance(cos_theta, ri) > random_float()) {
+            // Cannot refract, then reflect
+            outDir = reflect(inDir, normal);
+        }
+        else {
+            outDir = refract(inDir, normal, ri);
+        }
+
+        ray_out = Ray(record.point, outDir);
         return true;
     }
 
 private:
     double refraction_index_;
+
+    static float reflectance(float cosine, float ri) {
+        // Schlick's reflection approximation
+        float r0 = (1.0f - ri) / (1.0f + ri);
+        r0 = r0 * r0;
+        return r0 + (1-r0)*std::pow((1.0f - cosine), 5);
+    }
 };

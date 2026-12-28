@@ -117,3 +117,11 @@ inline vec3 refract(const vec3& uv, const vec3& n, float eta_over_eta_prime) {
     vec3 out_para = -sqrtf(1.0f - dot(out_perp, out_perp)) * n;
     return out_perp + out_para;
 }
+
+inline vec3 random_in_unit_disk() {
+    while (true) {
+        auto p = vec3(random_float(-1, 1), random_float(-1, 1), 0);
+        if (dot(p, p) < 1)
+            return p;
+    }
+}

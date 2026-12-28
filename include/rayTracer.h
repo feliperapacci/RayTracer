@@ -12,7 +12,7 @@
 const float PI = 3.14159265;
 
 // Utility
-inline float deg_to_rad(float deg) {
+inline float radians(float deg) {
     return deg * PI/ 180.0f;
 }
 
