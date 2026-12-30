@@ -1,6 +1,7 @@
 #pragma once
 
 #include <rayTracer.h>
+#include <aabb.h>
 
 class Material;
 
@@ -14,6 +15,9 @@ struct HitRecord {
 class rObject {
 public:
     virtual ~rObject() = default;
+
     virtual bool testHit(const Ray& r, const Interval& inter, HitRecord &rec) const = 0;
+
+    virtual AABB bounding_box() const = 0;
 };
 

@@ -12,6 +12,13 @@ public:
     constexpr vec3(float s1, float s2, float s3) : x(s1), y(s2), z(s3) {}
     constexpr vec3(float s) : x(s), y(s), z(s) {}
 
+    // Iterative access
+    float get_element(int i) const {
+        if (i == 1) return y;
+        if (i == 2) return z;
+        else return x;
+    }
+
     // Arithmetic Operations
     constexpr vec3 operator-() const { 
         return vec3(-x, -y, -z); 

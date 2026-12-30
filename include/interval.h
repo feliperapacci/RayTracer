@@ -6,25 +6,34 @@ const float INF = std::numeric_limits<float>::infinity();
 
 class Interval {
 public:
-    Interval() : min_(+INF), max_(-INF) {}    // empty interval
-    Interval(float min, float max) : min_(min), max_(max) {}
+    float min, max;
 
-    float size() const { return max_ - min_; }
-    bool contains(float x) const { return x <= max_ && x >= min_; }
-    bool surrounds(float x) const { return x < max_ && x > min_; }
+    Interval() : min(+INF), max(-INF) {}    // empty interval
+
+    Interval(float min, float max) : min(min), max(max) {}
+
+    Interval(const Interval& a, const Interval& b) {
+        min = a.min <= b.min ? a.min : b.min;
+        max = a.max >= b.max ? a.max : b.max;
+    }
+
+    float size() const { return max - min; }
+    bool contains(float x) const { return x <= max && x >= min; }
+    bool surrounds(float x) const { return x < max && x > min; }
     float clamp(float x) const {
-        if (x < min_) return min_;
-        if (x > max_) return max_;
+        if (x < min) return min;
+        if (x > max) return max;
         return x;
     }
+    Interval expand(float epsilon) const {
+        float padding = epsilon / 2.0f;
+        return Interval(min - padding, max + padding);
+    }
     
-    float max() const { return max_; }
-    float min() const { return min_; }
+    // float max() const { return max_; }
+    // float min() const { return min_; }
 
     static const Interval empty, universe;
-
-private:
-    float min_, max_;
 };
 
 inline const Interval Interval::empty = Interval(+INF, - INF);

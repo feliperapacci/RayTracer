@@ -107,7 +107,8 @@ private:
         HitRecord record{};
 
         // Hits Something
-        if (objects.testHits(ray, Interval(0.01, INF), record)) {
+        if (objects.testHit(ray, Interval(0.01, INF), record)) {
+
             // Scattering (Reflection)
             Ray scattered;
             vec3 attenuation;
@@ -127,8 +128,9 @@ private:
 
         auto ray_origin = (defocus_angle_ <= 0) ? center_ : defocus_disk_sample();
         auto ray_direction = pixel_sample - ray_origin;
+        auto ray_time = random_float();
 
-        return Ray(ray_origin, ray_direction);
+        return Ray(ray_origin, ray_direction, ray_time);
     }
 
     vec3 defocus_disk_sample() const {

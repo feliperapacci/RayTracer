@@ -5,9 +5,8 @@
 #include <sphere.h>
 #include <camera.h>
 #include <material.h>
-
-#include <chrono>
-
+#include <bvh.h>
+#include <stopwatch.h>
 
 int main() {
     rObjectList objects;
@@ -54,12 +53,14 @@ int main() {
     auto material3 = std::make_shared<Metal>(vec3(0.7, 0.6, 0.5), 0.0);
     objects.add(std::make_shared<Sphere>(vec3(4, 1, 0), 1.0, material3));
 
+    rObjectList bvhObj = rObjectList(std::make_shared<BVHnode>(objects));
+
     // Render
     Camera cam{};
     cam.setAspectRatio(16.0f / 9.0f);
-    cam.setWidth(1200);
-    cam.setSampleRate(500);
-    cam.setDepth(20);
+    cam.setWidth(400);
+    cam.setSampleRate(25);
+    cam.setDepth(10);
 
     cam.setFov(20.0f);
     cam.setEye(vec3(13, 2, 3));
@@ -69,11 +70,17 @@ int main() {
     cam.setDefocusAngle(0.6f);
     cam.setFocusDist(10.0f);
 
-    auto start = std::chrono::steady_clock::now();
+    // Timer
+    Stopwatch stopwatch{};
+
+    stopwatch.start();
     cam.render(objects);
-    auto end = std::chrono::steady_clock::now ();
-    
-    auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-    std::cerr << "Elapsed: " << elapsed_ms.count() << " ms\n";
+    stopwatch.stop();
+    stopwatch.print(std::cerr, "Raw Elapsed: ");
+
+    stopwatch.start();
+    cam.render(bvhObj);
+    stopwatch.stop();
+    stopwatch.print(std::cerr, "BVH Elapsed: ");
 }
 

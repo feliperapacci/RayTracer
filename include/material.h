@@ -17,7 +17,7 @@ public:
         vec3 scatterDir = record.normal + random_unit_vector();
         if (scatterDir.near_zero()) scatterDir = record.normal;
 
-        ray_out = Ray(record.point, scatterDir);
+        ray_out = Ray(record.point, scatterDir, ray_in.time());
         attenuation = albedo_;
         return true;
     }
@@ -32,7 +32,7 @@ public:
     bool scatter(const Ray& ray_in, const HitRecord& record, vec3& attenuation, Ray& ray_out) const override {
         vec3 reflected = reflect(ray_in.direction(), record.normal);
         reflected = normalize(reflected) + (fuzz_ * random_unit_vector());
-        ray_out = Ray(record.point, reflected);
+        ray_out = Ray(record.point, reflected, ray_in.time());
         attenuation = albedo_;
         return true;
     }
@@ -71,7 +71,7 @@ public:
             outDir = refract(inDir, normal, ri);
         }
 
-        ray_out = Ray(record.point, outDir);
+        ray_out = Ray(record.point, outDir, ray_in.time());
         return true;
     }
 

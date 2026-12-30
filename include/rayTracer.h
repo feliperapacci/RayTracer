@@ -6,7 +6,9 @@
 #include <iostream>
 #include <limits>
 #include <memory>
+#include <utility>
 #include <random>
+#include <algorithm>
 
 // Mathematical constants
 const float PI = 3.14159265;
@@ -26,6 +28,10 @@ inline float random_float() {
 // Returns a random float between min and max
 inline float random_float(float min, float max) {
     return min + (max - min) * random_float();
+}
+
+inline int random_int(int min, int max){
+    return (int)(random_float(min, max+1));
 }
 
 // My Headers
