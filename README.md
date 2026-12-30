@@ -10,5 +10,5 @@ Description: A naive ray tracer will shoot a ray through a pixel and test if it 
 
 #### Benchmark
 Scene A:
-* No BHR: 2min, 4s, 139ms
-* BHR: 11s, 450ms
+* No BVH: 2min, 4s, 139ms
+* BVH: 11s, 450ms
