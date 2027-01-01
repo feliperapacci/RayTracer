@@ -13,16 +13,16 @@
 
 int main() {
     rObjectList objects;
-    earth_scene(objects);
-
+    quads_scene(objects);
+    
     Camera cam{};
-    earth_camera(cam);
+    quads_camera(cam);
 
     Stopwatch stopwatch{};
-
     stopwatch.start();
     cam.render(objects);
     stopwatch.stop();
+
     stopwatch.print(std::cerr, "Elapsed: ");
 }
 

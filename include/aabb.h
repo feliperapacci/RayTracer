@@ -7,7 +7,10 @@ public:
     AABB() = default;   // Empty intervals
 
     AABB(const Interval& x, const Interval& y, const Interval& z)
-        : x_(x), y_(y), z_(z) {}    // Determine Intervals individually
+        : x_(x), y_(y), z_(z) 
+    {
+        pad_to_minimums();
+    }
 
     AABB(const vec3& a, const vec3& b) {
     // Intervals determined by space between the two points
@@ -69,6 +72,14 @@ public:
 
 private:
     Interval x_, y_, z_;
+
+    void pad_to_minimums(){
+        float delta = 0.001;
+        if (x_.size() < delta) x_ = x_.expand(delta);
+        if (y_.size() < delta) y_ = y_.expand(delta);
+        if (z_.size() < delta) z_ = z_.expand(delta);
+
+    }
 
 };
     

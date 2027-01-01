@@ -9,11 +9,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_library(stb STATIC vendored/stb/stb_implementation.cpp)
 target_include_directories(stb PUBLIC vendored/stb/)
 
+file(GLOB_RECURSE FOLDER_SCENES CONFIGURE_DEPENDS "scenes/*.cpp")
+
 add_executable(RayTracer 
     src/main.cpp
-    scenes/bouncing_spheres.cpp
-    scenes/checkered_spheres.cpp
-    scenes/earth.cpp)
+    ${FOLDER_SCENES})
 
 target_include_directories(RayTracer PRIVATE include)
 

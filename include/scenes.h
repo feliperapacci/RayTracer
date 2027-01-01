@@ -5,6 +5,7 @@
 #include <rObject.h>
 #include <rObjectList.h>
 #include <sphere.h>
+#include <quad.h>
 #include <camera.h>
 #include <material.h>
 #include <bvh.h>
@@ -22,3 +23,6 @@ void checkered_spheres_camera(Camera &cam);
 
 void earth_scene(rObjectList& objects);
 void earth_camera(Camera &cam);
+
+void quads_scene(rObjectList& objects);
+void quads_camera(Camera &cam);
