@@ -49,6 +49,7 @@ public:
         rec.point = r.at(t);
         rec.normal = (rec.point - current_center) / radius_;
         rec.material = material_;
+        get_sphere_uv(rec.normal, rec.u, rec.v);
         return true;
     }
 
@@ -62,4 +63,12 @@ private:
     float radius_;
     std::shared_ptr<Material> material_;
     AABB bbox_;
+
+    void get_sphere_uv(const vec3& p, float& u, float& v) const {
+        float theta = std::acos(-p.y);
+        float phi = std::atan2(-p.z, p.x) + PI;
+
+        u = phi / (2*PI);
+        v = theta / PI;
+    }
 };

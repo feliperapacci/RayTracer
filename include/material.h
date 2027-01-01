@@ -1,7 +1,8 @@
 #pragma once
 
-#include <rObject.h>
 #include <rayTracer.h>
+#include <rObject.h>
+#include <texture.h>
 
 class Material {
 public:
@@ -11,19 +12,21 @@ public:
 
 class Lambertian : public Material {
 public:
-    Lambertian(const vec3& albedo) : albedo_(albedo) {}
+    Lambertian(const vec3& albedo) : tex_(std::make_shared<SolidColor>(albedo)) {}
+    Lambertian(std::shared_ptr<Texture> tex) : tex_(tex) {}
 
     bool scatter(const Ray& ray_in, const HitRecord& record, vec3& attenuation, Ray& ray_out) const override {
         vec3 scatterDir = record.normal + random_unit_vector();
         if (scatterDir.near_zero()) scatterDir = record.normal;
 
         ray_out = Ray(record.point, scatterDir, ray_in.time());
-        attenuation = albedo_;
+        attenuation = tex_->value(record.u, record.v, record.point);
+
         return true;
     }
 
 private:
-    vec3 albedo_;
+    std::shared_ptr<Texture> tex_;
 };
 
 class Metal : public Material {
