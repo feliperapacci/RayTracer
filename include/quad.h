@@ -15,11 +15,6 @@ public:
         w_ = n / dot(n, n);
     }
 
-    virtual void set_bounding_box() {
-        auto bbox_diagonal1 = AABB(Q_, Q_ + u_ + v_);
-        auto bbox_diagonal2 = AABB(Q_ + u_, Q_ + v_);
-        bbox_ = AABB(bbox_diagonal1, bbox_diagonal2);
-    }
 
     AABB bounding_box() const override { return bbox_; }
 
@@ -55,6 +50,7 @@ public:
 
         return true;
     }
+
 private:
     vec3 Q_, u_, v_;
     vec3 w_;
@@ -62,6 +58,12 @@ private:
     AABB bbox_;
     vec3 normal_;
     float D_;
+
+    virtual void set_bounding_box() {
+        auto bbox_diagonal1 = AABB(Q_, Q_ + u_ + v_);
+        auto bbox_diagonal2 = AABB(Q_ + u_, Q_ + v_);
+        bbox_ = AABB(bbox_diagonal1, bbox_diagonal2);
+    }
 };
 
 
